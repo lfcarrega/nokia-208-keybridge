@@ -1,0 +1,8 @@
+MIDlet-Name: KeyBridge
+MIDlet-Vendor: eu
+MIDlet-Version: 1.0.0
+MIDlet-1: KeyBridge,,KeyBridge
+MicroEdition-Profile: MIDP-2.0
+MicroEdition-Configuration: CLDC-1.1
+MIDlet-Jar-URL: KeyBridge.jar
+MIDlet-Jar-Size: 2920
