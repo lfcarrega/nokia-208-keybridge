@@ -8,7 +8,8 @@ Nenhum hack de firmware é necessário. É só um app Java comum instalado no ce
 
 ## Ambiente testado
 
-- **Testado em Linux** (JDK novo, BlueZ, Python 3).
+- **Testado em Arch Linux** (BlueZ, Python 3).
+- **Debian/Ubuntu e outras distros: não testado.** Os comandos de instalação abaixo são equivalentes, mas não os rodei.
 - **Windows: não testado.** Veja a seção [Windows / WSL](#windows--wsl).
 - Celular: Nokia 208 (Series 40, J2ME com MIDP 2.x e JSR-82).
 
@@ -16,13 +17,28 @@ Nenhum hack de firmware é necessário. É só um app Java comum instalado no ce
 
 - Nokia 208 com o Bluetooth ligado
 - Cartão **microSD** (veja a observação sobre formatação abaixo)
-- Cabo **USB A x micro USB** (o mesmo de carregar celular antigo, desde que seja de dados)
+- Cabo **USB A x micro USB** (de dados, não só de carga)
 - No PC: JDK, ProGuard, Python 3
 
+**Arch Linux (testado):**
+
 ```bash
-# Debian/Ubuntu
-sudo apt install default-jdk proguard python3
+sudo pacman -S jdk8-openjdk proguard unzip
 ```
+
+Para o `sdptool` (usado no passo 4), instale também:
+
+```bash
+sudo pacman -S bluez-deprecated-tools
+```
+
+**Debian/Ubuntu (não testado):**
+
+```bash
+sudo apt install default-jdk proguard unzip python3 bluez
+```
+
+**Sobre a versão do JDK:** o `build.sh` compila com `-source 8 -target 8` e deixa o ProGuard rebaixar as classes pro formato antigo, então funciona tanto com o JDK 8 quanto com um JDK mais novo. No meu caso o `javac` que rodou era um JDK mais novo, e o erro `Source option 1.3 is no longer supported` foi o que levou a esse ajuste. No Arch, confira qual está ativo com `archlinux-java status`.
 
 ## Bibliotecas de compilação (origem)
 
@@ -207,7 +223,29 @@ sdptool records <MAC_DO_NOKIA> | grep -B4 -A12 -i keybridge
 
 Anote o `Channel:` (no meu caso foi **22**, mas pode mudar). O MAC aparece na tela do app ou em `bluetoothctl devices`.
 
-> Em BlueZ mais novo o `sdptool` pode estar ausente ou depender de `bluetoothd --compat`. Se for o caso, é só avisar que a gente ajusta com Python.
+> **Se o `sdptool` não existir:** nas versões novas do BlueZ ele foi movido pra um pacote de ferramentas obsoletas.
+> - **Arch:** `sudo pacman -S bluez-deprecated-tools` (testado)
+> - **Outras distros:** procure pelo pacote que fornece o `sdptool` (o nome varia, algo como `bluez-deprecated` ou `bluez-compat`). Não testei.
+>
+> **Plano B (não testado como método principal):** o script `scan.py` abaixo tenta conectar em cada canal RFCOMM. Ele serve só pra *descobrir* o canal, e o `sdptool records` continua sendo o caminho confiável. No meu teste, ele chegou a reportar conexão num canal que não era o do KeyBridge (era um serviço do próprio Nokia), então confira se a tela do celular mudou pra "Conectado!". Como o app aceita uma única conexão, **reabra o KeyBridge no celular** depois de rodar o scan.
+>
+> ```python
+> #!/usr/bin/env python3
+> # scan.py: tenta conectar em cada canal RFCOMM
+> import socket, sys
+> mac = sys.argv[1]
+> for ch in range(1, 31):
+>     s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM)
+>     s.settimeout(5)
+>     try:
+>         s.connect((mac, ch))
+>         print("CONECTOU no canal", ch)
+>         break
+>     except OSError as e:
+>         print(ch, "-", e)
+>     finally:
+>         s.close()
+> ```
 
 ## 5. Script do PC
 
