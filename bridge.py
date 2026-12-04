@@ -5,10 +5,7 @@ mac, ch = sys.argv[1], int(sys.argv[2])
 
 # tecla (código J2ME) -> comando a executar
 MAP = {
-    49: "xdg-open https://example.com",       # tecla 1
-    50: "playerctl play-pause",                # tecla 2
-    51: "playerctl next",                      # tecla 3
-    35: "notify-send 'Nokia' 'apertou #'",     # tecla #
+    35: "openrgb -m direct -c ffffff -b 0 && sleep 1s && openrgb -m direct -c ff0000 -b 100 && sleep 1s && openrgb -m direct -c 00ff00 -b 100 && sleep 1s && openrgb -m direct -c 0000ff -b 100 && sleep 1s && openrgb -m direct -c ffffff -b 0",     # tecla #
 }
 
 s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_STREAM, socket.BTPROTO_RFCOMM)
