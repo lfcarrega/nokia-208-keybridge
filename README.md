@@ -332,6 +332,10 @@ Ideias de ações pro `MAP`:
 
 Se for usar Windows, o caminho mais seguro é um **Linux de verdade** (dual boot, pendrive live ou outra máquina) pra parte Bluetooth.
 
+## Mapa de teclas
+
+![Mapa de teclas do Nokia 208](key-map.jpeg)
+
 ## Créditos
 
 - Bibliotecas de compilação: [MicroEmulator](https://sourceforge.net/projects/microemulator/)
